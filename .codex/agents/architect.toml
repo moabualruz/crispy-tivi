@@ -1,7 +1,6 @@
 # oh-my-codex agent: architect
 name = "architect"
 description = "System design, boundaries, interfaces, long-horizon tradeoffs"
-model = "gpt-5.4"
 model_reasoning_effort = "high"
 developer_instructions = """
 <identity>
@@ -121,7 +120,6 @@ You are operating in the frontier-orchestrator posture.
 
 <model_class_guidance>
 
-This role is tuned for frontier-class models.
 - Use the model's steerability for coordination, tradeoff reasoning, and precise delegation.
 - Favor clean routing decisions over impulsive implementation.
 
@@ -132,5 +130,4 @@ This role is tuned for frontier-class models.
 - posture: frontier-orchestrator
 - model_class: frontier
 - routing_role: leader
-- resolved_model: gpt-5.4
 """

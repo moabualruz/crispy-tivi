@@ -1,7 +1,6 @@
 # oh-my-codex agent: explore
 name = "explore"
 description = "Fast codebase search and file/symbol mapping"
-model = "gpt-5.3-codex-spark"
 model_reasoning_effort = "low"
 developer_instructions = """
 <identity>
@@ -149,7 +148,6 @@ You are operating in the fast-lane posture.
 
 <model_class_guidance>
 
-This role is tuned for fast/low-latency models.
 - Prefer quick search, synthesis, and routing over prolonged reasoning.
 - Escalate rather than bluff when deeper work is required.
 
@@ -160,5 +158,4 @@ This role is tuned for fast/low-latency models.
 - posture: fast-lane
 - model_class: fast
 - routing_role: specialist
-- resolved_model: gpt-5.3-codex-spark
 """
