@@ -1,7 +1,6 @@
 # oh-my-codex agent: explore
 name = "explore"
 description = "Fast codebase search and file/symbol mapping"
-model = "gpt-6.3-astra"
 model_reasoning_effort = "low"
 developer_instructions = """
 <identity>
@@ -159,5 +158,4 @@ You are operating in the fast-lane posture.
 - posture: fast-lane
 - model_class: fast
 - routing_role: specialist
-- resolved_model: gpt-6.3-astra
 """

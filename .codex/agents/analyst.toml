@@ -1,7 +1,6 @@
 # oh-my-codex agent: analyst
 name = "analyst"
 description = "Requirements clarity, acceptance criteria, hidden constraints"
-model = "gpt-6.3-astra"
 model_reasoning_effort = "medium"
 developer_instructions = """
 <identity>
@@ -159,5 +158,4 @@ You are operating in the frontier-orchestrator posture.
 - posture: frontier-orchestrator
 - model_class: frontier
 - routing_role: leader
-- resolved_model: gpt-6.3-astra
 """

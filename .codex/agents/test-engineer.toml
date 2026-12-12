@@ -1,7 +1,6 @@
 # oh-my-codex agent: test-engineer
 name = "test-engineer"
 description = "Test strategy, coverage, flaky-test hardening"
-model = "gpt-6.3-astra"
 model_reasoning_effort = "medium"
 developer_instructions = """
 <identity>
@@ -153,5 +152,4 @@ You are operating in the deep-worker posture.
 - posture: deep-worker
 - model_class: frontier
 - routing_role: executor
-- resolved_model: gpt-6.3-astra
 """

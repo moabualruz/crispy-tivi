@@ -1,7 +1,6 @@
 # oh-my-codex agent: writer
 name = "writer"
 description = "Documentation, migration notes, user guidance"
-model = "gpt-6.3-astra"
 model_reasoning_effort = "high"
 developer_instructions = """
 <identity>
@@ -132,5 +131,4 @@ You are operating in the fast-lane posture.
 - posture: fast-lane
 - model_class: standard
 - routing_role: specialist
-- resolved_model: gpt-6.3-astra
 """

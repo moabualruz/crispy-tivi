@@ -292,6 +292,14 @@ jobs:
       - name: Unpack prepared source
         shell: pwsh
         run: tar -xzf "$env:RUNNER_TEMP/source/source.tar.gz" -C "$env:GITHUB_WORKSPACE"
+      - &windows-flutter-unzip
+        name: Ensure unzip is available for Flutter setup
+        shell: pwsh
+        run: |
+          if (-not (Get-Command unzip -ErrorAction SilentlyContinue)) {
+            choco install unzip --version=6.0.0.20250209 -y --no-progress
+          }
+          unzip -v
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
@@ -329,6 +337,7 @@ jobs:
         with:
           workspaces: rust
           prefix-key: v2
+      - *windows-flutter-unzip
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
@@ -439,7 +448,8 @@ jobs:
   # ── Playwright Web Tests ────────────────────────
   playwright-web:
     name: Playwright Web Tests
-    runs-on: ubuntu-latest
+    # The locked Chromium build supports Ubuntu 24.04. Match its server ABI.
+    runs-on: &playwright-runner ubuntu-24.04
     needs: [prepare-pr-worktree, build-web, build-server]
     steps:
       - uses: actions/download-artifact@v4
@@ -490,7 +500,7 @@ jobs:
   # ── Build Server ────────────────────────────────
   build-server:
     name: Build Server
-    runs-on: ubuntu-latest
+    runs-on: *playwright-runner
     needs: [prepare-pr-worktree, rust-test]
     steps:
       - uses: actions/download-artifact@v4

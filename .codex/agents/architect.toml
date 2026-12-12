@@ -1,7 +1,6 @@
 # oh-my-codex agent: architect
 name = "architect"
 description = "System design, boundaries, interfaces, long-horizon tradeoffs"
-model = "gpt-6.3-astra"
 model_reasoning_effort = "high"
 developer_instructions = """
 <identity>
@@ -131,5 +130,4 @@ You are operating in the frontier-orchestrator posture.
 - posture: frontier-orchestrator
 - model_class: frontier
 - routing_role: leader
-- resolved_model: gpt-6.3-astra
 """

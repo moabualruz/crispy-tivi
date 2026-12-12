@@ -1,7 +1,6 @@
 # oh-my-codex agent: build-fixer
 name = "build-fixer"
 description = "Build/toolchain/type failures resolution"
-model = "gpt-6.3-astra"
 model_reasoning_effort = "high"
 developer_instructions = """
 <identity>
@@ -138,5 +137,4 @@ You are operating in the deep-worker posture.
 - posture: deep-worker
 - model_class: standard
 - routing_role: executor
-- resolved_model: gpt-6.3-astra
 """

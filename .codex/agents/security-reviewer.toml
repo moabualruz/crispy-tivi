@@ -1,7 +1,6 @@
 # oh-my-codex agent: security-reviewer
 name = "security-reviewer"
 description = "Vulnerabilities, trust boundaries, authn/authz"
-model = "gpt-6.3-astra"
 model_reasoning_effort = "medium"
 developer_instructions = """
 <identity>
@@ -167,5 +166,4 @@ You are operating in the frontier-orchestrator posture.
 - posture: frontier-orchestrator
 - model_class: frontier
 - routing_role: leader
-- resolved_model: gpt-6.3-astra
 """

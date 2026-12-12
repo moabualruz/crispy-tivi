@@ -1,7 +1,6 @@
 # oh-my-codex agent: dependency-expert
 name = "dependency-expert"
 description = "External SDK/API/package evaluation"
-model = "gpt-6.3-astra"
 model_reasoning_effort = "high"
 developer_instructions = """
 <identity>
@@ -150,5 +149,4 @@ You are operating in the frontier-orchestrator posture.
 - posture: frontier-orchestrator
 - model_class: standard
 - routing_role: specialist
-- resolved_model: gpt-6.3-astra
 """

@@ -193,8 +193,7 @@ Rules:
 - `worker` is a team-runtime surface, not a general-purpose child role.
 - Child agents should report recommended handoffs upward.
 - Child agents should finish their assigned role, not recursively orchestrate unless explicitly told to do so.
-- Omit `spawn_agent.model` to inherit the leader model. Use the repository model table when a tool requires an explicit model.
-- Prefer role-appropriate `reasoning_effort` over explicit `model` overrides when the only goal is to make a child think harder or lighter.
+- Resolve the role’s provider tier before spawning. Use the role’s configured reasoning effort.
 </child_agent_protocol>
 
 <invocation_conventions>
@@ -204,12 +203,10 @@ Rules:
 </invocation_conventions>
 
 <model_routing>
-Match role to task shape:
-- Low complexity: `explore`, `style-reviewer`, `writer`
-- Standard: `executor`, `debugger`, `test-engineer`
-- High complexity: `architect`, `executor`, `critic`
-
-For Codex native child agents, model routing defaults to inheritance/current repo defaults unless the caller has a concrete reason to override it.
+1. Honor explicit user choices. Otherwise look up the role’s provider tier below and select the latest eligible model at launch.
+2. When available, run `rice-model-tier resolve --provider codex --tier <tier>`. A successful result supplies one unprefixed model ID. Without that tool, use the active provider’s current model catalog and tier information.
+3. Check access, required capabilities and support for the role’s reasoning effort. If the resolver fails or eligibility cannot be verified, report the affected role and continue independent work. Do not guess a model or silently switch tiers.
+4. Pass the selected model in the spawn request. Omit it only when the inherited model matches. Keep model IDs out of project defaults, role files and instructions.
 </model_routing>
 
 ---
@@ -303,56 +300,51 @@ Terminal states: `complete`, `failed`, `cancelled`.
 ---
 
 <team_model_resolution>
-Team/Swarm workers currently share one `agentType` and one launch-arg set.
-Model precedence:
-1. Explicit model in `OMX_TEAM_WORKER_LAUNCH_ARGS`
-2. Inherited leader `--model`
-3. Low-complexity default model from `OMX_DEFAULT_SPARK_MODEL` (legacy alias: `OMX_SPARK_MODEL`)
+OMX workers share one launch configuration. Group workers by resolved model and pass a single `--model` at launch. Preserve explicit user choices.
 
-Normalize model flags to one canonical `--model <value>` entry.
-Before running `omx setup`, use the leader model below for the local Codex default, `OMX_DEFAULT_FRONTIER_MODEL` and `OMX_DEFAULT_SPARK_MODEL`. Check every generated role against the table and preserve its reasoning effort.
+After `omx setup`, check generated roles against the tier table. Remove generated `model` and `resolved_model` pins and retain each role’s reasoning effort.
 </team_model_resolution>
 
 <!-- OMX:MODELS:START -->
 ## Model Capability Table
 
-OMX classes identify responsibilities. All roles use the same model with role-specific reasoning effort.
+The OMX `model_class` values `frontier` and `standard` map directly to provider tiers. The `fast` class maps to `economy`. Reasoning effort is a separate setting.
 
-| Role | Model | Reasoning Effort | Use Case |
+| Role | Provider tier | Reasoning Effort | Use Case |
 | --- | --- | --- | --- |
-| Frontier (leader) | `gpt-6.3-astra` | high | Primary leader/orchestrator for planning, coordination, and frontier-class reasoning. |
-| Spark (explorer/fast) | `gpt-6.3-astra` | low | Fast triage, explore, lightweight synthesis, and low-latency routing. |
-| Standard (subagent default) | `gpt-6.3-astra` | high | Default effort for specialists and secondary workers without a role-specific setting. |
-| `explore` | `gpt-6.3-astra` | low | Fast codebase search and file/symbol mapping (fast-lane, fast) |
-| `analyst` | `gpt-6.3-astra` | medium | Requirements clarity, acceptance criteria, hidden constraints (frontier-orchestrator, frontier) |
-| `planner` | `gpt-6.3-astra` | medium | Task sequencing, execution plans, risk flags (frontier-orchestrator, frontier) |
-| `architect` | `gpt-6.3-astra` | high | System design, boundaries, interfaces, long-horizon tradeoffs (frontier-orchestrator, frontier) |
-| `debugger` | `gpt-6.3-astra` | high | Root-cause analysis, regression isolation, failure diagnosis (deep-worker, standard) |
-| `executor` | `gpt-6.3-astra` | high | Code implementation, refactoring, feature work (deep-worker, standard) |
-| `team-executor` | `gpt-6.3-astra` | medium | Supervised team execution for conservative delivery lanes (deep-worker, frontier) |
-| `verifier` | `gpt-6.3-astra` | high | Completion evidence, claim validation, test adequacy (frontier-orchestrator, standard) |
-| `style-reviewer` | `gpt-6.3-astra` | low | Formatting, naming, idioms, lint conventions (fast-lane, fast) |
-| `quality-reviewer` | `gpt-6.3-astra` | medium | Logic defects, maintainability, anti-patterns (frontier-orchestrator, standard) |
-| `api-reviewer` | `gpt-6.3-astra` | medium | API contracts, versioning, backward compatibility (frontier-orchestrator, standard) |
-| `security-reviewer` | `gpt-6.3-astra` | medium | Vulnerabilities, trust boundaries, authn/authz (frontier-orchestrator, frontier) |
-| `performance-reviewer` | `gpt-6.3-astra` | medium | Hotspots, complexity, memory/latency optimization (frontier-orchestrator, standard) |
-| `code-reviewer` | `gpt-6.3-astra` | high | Comprehensive review across all concerns (frontier-orchestrator, frontier) |
-| `dependency-expert` | `gpt-6.3-astra` | high | External SDK/API/package evaluation (frontier-orchestrator, standard) |
-| `test-engineer` | `gpt-6.3-astra` | medium | Test strategy, coverage, flaky-test hardening (deep-worker, frontier) |
-| `quality-strategist` | `gpt-6.3-astra` | medium | Quality strategy, release readiness, risk assessment (frontier-orchestrator, standard) |
-| `build-fixer` | `gpt-6.3-astra` | high | Build/toolchain/type failures resolution (deep-worker, standard) |
-| `designer` | `gpt-6.3-astra` | high | UX/UI architecture, interaction design (deep-worker, standard) |
-| `writer` | `gpt-6.3-astra` | high | Documentation, migration notes, user guidance (fast-lane, standard) |
-| `qa-tester` | `gpt-6.3-astra` | low | Interactive CLI/service runtime validation (deep-worker, standard) |
-| `git-master` | `gpt-6.3-astra` | high | Commit strategy, history hygiene, rebasing (deep-worker, standard) |
-| `code-simplifier` | `gpt-6.3-astra` | high | Simplifies recently modified code for clarity and consistency without changing behavior (deep-worker, frontier) |
-| `researcher` | `gpt-6.3-astra` | high | External documentation and reference research (fast-lane, standard) |
-| `product-manager` | `gpt-6.3-astra` | medium | Problem framing, personas/JTBD, PRDs (frontier-orchestrator, standard) |
-| `ux-researcher` | `gpt-6.3-astra` | medium | Heuristic audits, usability, accessibility (frontier-orchestrator, standard) |
-| `information-architect` | `gpt-6.3-astra` | low | Taxonomy, navigation, findability (frontier-orchestrator, standard) |
-| `product-analyst` | `gpt-6.3-astra` | low | Product metrics, funnel analysis, experiments (frontier-orchestrator, standard) |
-| `critic` | `gpt-6.3-astra` | high | Plan/design critical challenge and review (frontier-orchestrator, frontier) |
-| `vision` | `gpt-6.3-astra` | low | Image/screenshot/diagram analysis (fast-lane, frontier) |
+| Leader | frontier | high | Primary leader/orchestrator for planning, coordination, and frontier-class reasoning. |
+| Explorer | economy | low | Fast triage, explore, lightweight synthesis, and low-latency routing. |
+| Subagent default | standard | high | Default effort for specialists and secondary workers without a role-specific setting. |
+| `explore` | economy | low | Fast codebase search and file/symbol mapping (fast-lane) |
+| `analyst` | frontier | medium | Requirements clarity, acceptance criteria, hidden constraints (frontier-orchestrator) |
+| `planner` | frontier | medium | Task sequencing, execution plans, risk flags (frontier-orchestrator) |
+| `architect` | frontier | high | System design, boundaries, interfaces, long-horizon tradeoffs (frontier-orchestrator) |
+| `debugger` | standard | high | Root-cause analysis, regression isolation, failure diagnosis (deep-worker) |
+| `executor` | standard | high | Code implementation, refactoring, feature work (deep-worker) |
+| `team-executor` | frontier | medium | Supervised team execution for conservative delivery lanes (deep-worker) |
+| `verifier` | standard | high | Completion evidence, claim validation, test adequacy (frontier-orchestrator) |
+| `style-reviewer` | economy | low | Formatting, naming, idioms, lint conventions (fast-lane) |
+| `quality-reviewer` | standard | medium | Logic defects, maintainability, anti-patterns (frontier-orchestrator) |
+| `api-reviewer` | standard | medium | API contracts, versioning, backward compatibility (frontier-orchestrator) |
+| `security-reviewer` | frontier | medium | Vulnerabilities, trust boundaries, authn/authz (frontier-orchestrator) |
+| `performance-reviewer` | standard | medium | Hotspots, complexity, memory/latency optimization (frontier-orchestrator) |
+| `code-reviewer` | frontier | high | Comprehensive review across all concerns (frontier-orchestrator) |
+| `dependency-expert` | standard | high | External SDK/API/package evaluation (frontier-orchestrator) |
+| `test-engineer` | frontier | medium | Test strategy, coverage, flaky-test hardening (deep-worker) |
+| `quality-strategist` | standard | medium | Quality strategy, release readiness, risk assessment (frontier-orchestrator) |
+| `build-fixer` | standard | high | Build/toolchain/type failures resolution (deep-worker) |
+| `designer` | standard | high | UX/UI architecture, interaction design (deep-worker) |
+| `writer` | standard | high | Documentation, migration notes, user guidance (fast-lane) |
+| `qa-tester` | standard | low | Interactive CLI/service runtime validation (deep-worker) |
+| `git-master` | standard | high | Commit strategy, history hygiene, rebasing (deep-worker) |
+| `code-simplifier` | frontier | high | Simplifies recently modified code for clarity and consistency without changing behavior (deep-worker) |
+| `researcher` | standard | high | External documentation and reference research (fast-lane) |
+| `product-manager` | standard | medium | Problem framing, personas/JTBD, PRDs (frontier-orchestrator) |
+| `ux-researcher` | standard | medium | Heuristic audits, usability, accessibility (frontier-orchestrator) |
+| `information-architect` | standard | low | Taxonomy, navigation, findability (frontier-orchestrator) |
+| `product-analyst` | standard | low | Product metrics, funnel analysis, experiments (frontier-orchestrator) |
+| `critic` | frontier | high | Plan/design critical challenge and review (frontier-orchestrator) |
+| `vision` | frontier | low | Image/screenshot/diagram analysis (fast-lane) |
 <!-- OMX:MODELS:END -->
 
 ---

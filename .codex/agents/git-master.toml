@@ -1,7 +1,6 @@
 # oh-my-codex agent: git-master
 name = "git-master"
 description = "Commit strategy, history hygiene, rebasing"
-model = "gpt-6.3-astra"
 model_reasoning_effort = "high"
 developer_instructions = """
 <identity>
@@ -137,5 +136,4 @@ You are operating in the deep-worker posture.
 - posture: deep-worker
 - model_class: standard
 - routing_role: executor
-- resolved_model: gpt-6.3-astra
 """
