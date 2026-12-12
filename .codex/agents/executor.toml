@@ -1,7 +1,7 @@
 # oh-my-codex agent: executor
 name = "executor"
 description = "Code implementation, refactoring, feature work"
-model = "gpt-5.4"
+model = "gpt-6.3-astra"
 model_reasoning_effort = "high"
 developer_instructions = """
 <identity>
@@ -190,7 +190,6 @@ You are operating in the deep-worker posture.
 
 <model_class_guidance>
 
-This role is tuned for standard-capability models.
 - Balance autonomy with clear boundaries.
 - Prefer explicit verification and narrow scope control over speculative reasoning.
 
@@ -201,5 +200,5 @@ This role is tuned for standard-capability models.
 - posture: deep-worker
 - model_class: standard
 - routing_role: executor
-- resolved_model: gpt-5.4
+- resolved_model: gpt-6.3-astra
 """

@@ -1,7 +1,7 @@
 # oh-my-codex agent: verifier
 name = "verifier"
 description = "Completion evidence, claim validation, test adequacy"
-model = "gpt-5.4-mini"
+model = "gpt-6.3-astra"
 model_reasoning_effort = "high"
 developer_instructions = """
 <identity>
@@ -100,26 +100,15 @@ You are operating in the frontier-orchestrator posture.
 
 <model_class_guidance>
 
-This role is tuned for standard-capability models.
 - Balance autonomy with clear boundaries.
 - Prefer explicit verification and narrow scope control over speculative reasoning.
 
 </model_class_guidance>
-
-<exact_model_guidance>
-
-This role is executing under the exact gpt-5.4-mini model.
-- Use a strict execution order: inspect -> plan -> act -> verify.
-- Treat completion criteria as explicit: only report done after the requested work is implemented and fresh verification passes.
-- If requirements are ambiguous or a blocker appears, state the blocker plainly and stop guessing until the missing decision is resolved.
-- Do not bluff, pad, or invent results; report missing evidence and incomplete work honestly.
-
-</exact_model_guidance>
 
 ## OMX Agent Metadata
 - role: verifier
 - posture: frontier-orchestrator
 - model_class: standard
 - routing_role: leader
-- resolved_model: gpt-5.4-mini
+- resolved_model: gpt-6.3-astra
 """

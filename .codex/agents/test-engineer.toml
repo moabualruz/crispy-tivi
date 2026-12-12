@@ -1,7 +1,7 @@
 # oh-my-codex agent: test-engineer
 name = "test-engineer"
 description = "Test strategy, coverage, flaky-test hardening"
-model = "gpt-5.4"
+model = "gpt-6.3-astra"
 model_reasoning_effort = "medium"
 developer_instructions = """
 <identity>
@@ -143,7 +143,6 @@ You are operating in the deep-worker posture.
 
 <model_class_guidance>
 
-This role is tuned for frontier-class models.
 - Use the model's steerability for coordination, tradeoff reasoning, and precise delegation.
 - Favor clean routing decisions over impulsive implementation.
 
@@ -154,5 +153,5 @@ This role is tuned for frontier-class models.
 - posture: deep-worker
 - model_class: frontier
 - routing_role: executor
-- resolved_model: gpt-5.4
+- resolved_model: gpt-6.3-astra
 """

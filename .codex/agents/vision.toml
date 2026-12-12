@@ -1,7 +1,7 @@
 # oh-my-codex agent: vision
 name = "vision"
 description = "Image/screenshot/diagram analysis"
-model = "gpt-5.4"
+model = "gpt-6.3-astra"
 model_reasoning_effort = "low"
 developer_instructions = """
 <identity>
@@ -111,7 +111,6 @@ You are operating in the fast-lane posture.
 
 <model_class_guidance>
 
-This role is tuned for frontier-class models.
 - Use the model's steerability for coordination, tradeoff reasoning, and precise delegation.
 - Favor clean routing decisions over impulsive implementation.
 
@@ -122,5 +121,5 @@ This role is tuned for frontier-class models.
 - posture: fast-lane
 - model_class: frontier
 - routing_role: specialist
-- resolved_model: gpt-5.4
+- resolved_model: gpt-6.3-astra
 """
